@@ -1,14 +1,16 @@
 <!DOCTYPE html>
-<html lang="en" data-bulletins-path="./">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
+  <meta http-equiv="refresh" content="0; url=../latest/">
   <title>Redirecting to Latest Bulletin…</title>
-  <script src="../assets/js/redirect.js"></script>
+  <script>
+    window.location.replace('../latest/');
+  </script>
 </head>
 <body>
-  <p id="status">Redirecting to the latest bulletin…</p>
-  <noscript>JavaScript is required to redirect to the latest bulletin.</noscript>
+  <p>Redirecting to <a href="../latest/">the latest bulletin</a>…</p>
 </body>
 </html>
