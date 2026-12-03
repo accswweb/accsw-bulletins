@@ -4,11 +4,112 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
-  <title>Redirecting to Latest Bulletin…</title>
-  <script src="../assets/js/redirect.js"></script>
+  <title>Latest Bulletin</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #525659;
+      color: #f1f3f4;
+    }
+
+    body.mode-status {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100%;
+    }
+
+    .status-box {
+      text-align: center;
+      padding: 24px;
+    }
+
+    .action-btn {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 10px 18px;
+      background: #ffffff;
+      color: #202124;
+      text-decoration: none;
+      border-radius: 6px;
+      font-weight: 500;
+    }
+
+    body.mode-iframe {
+      overflow: hidden;
+    }
+
+    .pdf-frame {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    body.mode-pdfjs {
+      height: auto;
+      min-height: 100%;
+    }
+
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      background: #323639;
+      color: #f1f3f4;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+      font-size: 14px;
+    }
+
+    .toolbar-title {
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .toolbar-link {
+      color: #ffffff;
+      text-decoration: none;
+      padding: 5px 10px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .pages {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 8px 24px;
+    }
+
+    .pdf-page {
+      display: block;
+      background: #ffffff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    }
+  </style>
+  <script src="../assets/js/latest.js"></script>
 </head>
-<body>
-  <p id="status">Redirecting to the latest bulletin…</p>
-  <noscript>JavaScript is required to redirect to the latest bulletin.</noscript>
+<body class="mode-status">
+  <div class="status-box">
+    <p id="status">Loading latest bulletin…</p>
+    <noscript>JavaScript is required to load the latest bulletin.</noscript>
+  </div>
 </body>
 </html>
