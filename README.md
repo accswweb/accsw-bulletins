@@ -1,9 +1,4 @@
 # accsw-bulletins
 
-Lightweight GitHub Pages hosting for weekly bulletins.
-
-## Usage
-
-1. Upload the weekly bulletin PDF to `bulletins/` using the naming convention `SW-YYYY-MM-DD.pdf` (for example, `SW-2026-11-29.pdf`).
-2. `/latest/` probes `bulletins/` for the newest Sunday PDF (from 4 weeks ahead to 16 weeks back) and redirects to it using client-side JavaScript.
-3. `/` and `/bulletins/` redirect to `/latest/`.
+Upload weekly bulletin PDFs to `bulletins/` as `SW-YYYY-MM-DD.pdf`.
+`/` and `/bulletins/` redirect to `/latest/`, which redirects to the newest bulletin PDF.

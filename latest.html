@@ -1,0 +1,121 @@
+---
+permalink: /latest/
+redirect_from:
+  - /
+  - /bulletins/
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="robots" content="noindex, nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-aoA+ztqmOfajt3ftYLBxO72cl1U5Mf2c1wNZal3Qprs=' 'strict-dynamic'; connect-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; require-trusted-types-for 'script'">
+  <title>Latest Bulletin | ACCSW Bulletins</title>
+  <script>
+    (async () => {
+      const BULLETINS_PATH = '../bulletins/';
+      const PROBE_TIMEOUT_MS = 8_000;
+      const BATCH_SIZE = 4;
+
+      function getCandidateSundays() {
+        const candidates = [];
+
+        if (typeof Temporal !== 'undefined') {
+          const today = Temporal.Now.plainDateISO();
+          const upcomingSunday = today.add({ days: 7 - today.dayOfWeek });
+          for (let offset = 4; offset >= -16; offset--) {
+            const sunday = upcomingSunday.add({ weeks: offset });
+            candidates.push(`SW-${sunday}.pdf`);
+          }
+          return candidates;
+        }
+
+        const now = new Date();
+        const daysUntilSunday = (7 - now.getDay()) % 7;
+        for (let offset = 4; offset >= -16; offset--) {
+          const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + daysUntilSunday + offset * 7);
+          const year = d.getFullYear();
+          const month = String(d.getMonth() + 1).padStart(2, '0');
+          const day = String(d.getDate()).padStart(2, '0');
+          candidates.push(`SW-${year}-${month}-${day}.pdf`);
+        }
+        return candidates;
+      }
+
+      function createTimeoutSignal() {
+        return globalThis.AbortSignal?.timeout?.(PROBE_TIMEOUT_MS);
+      }
+
+      async function probeFile(url) {
+        try {
+          const res = await fetch(url, {
+            method: 'HEAD',
+            cache: 'no-cache',
+            signal: createTimeoutSignal(),
+          });
+          if (res.ok) return true;
+
+          if (res.status === 405) {
+            const controller = new AbortController();
+            const timeout = createTimeoutSignal();
+            const signal =
+              timeout && typeof AbortSignal.any === 'function'
+                ? AbortSignal.any([controller.signal, timeout])
+                : controller.signal;
+            const getRes = await fetch(url, { cache: 'no-cache', signal });
+            controller.abort();
+            return getRes.ok;
+          }
+        } catch {}
+        return false;
+      }
+
+      async function findLatestBulletin() {
+        const candidates = getCandidateSundays();
+        for (let i = 0; i < candidates.length; i += BATCH_SIZE) {
+          const batch = candidates.slice(i, i + BATCH_SIZE);
+          const matches = await Promise.all(
+            batch.map(async (filename) => ((await probeFile(BULLETINS_PATH + filename)) ? filename : null))
+          );
+          const latest = matches.find(Boolean);
+          if (latest) return latest;
+        }
+        return null;
+      }
+
+      function showNotFound() {
+        document.title = 'Bulletin Unavailable | ACCSW Bulletins';
+        const status = document.getElementById('status');
+        if (status) status.hidden = true;
+        const error = document.getElementById('error');
+        if (error) error.textContent = 'No recent bulletin was found.';
+      }
+
+      const latest = await findLatestBulletin();
+      if (latest) {
+        location.replace(BULLETINS_PATH + latest);
+        return;
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', showNotFound, { once: true });
+      } else {
+        showNotFound();
+      }
+    })();
+  </script>
+</head>
+<body>
+  <main>
+    <h1>Latest Bulletin</h1>
+    <p id="status">Redirecting to the latest bulletin…</p>
+    <p id="error" role="status" aria-live="polite"></p>
+    <noscript>
+      <p>JavaScript is required to redirect to the latest bulletin.</p>
+    </noscript>
+  </main>
+</body>
+</html>

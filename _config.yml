@@ -1,0 +1,5 @@
+url: https://bulletins.accsw.org
+plugins:
+  - jekyll-redirect-from
+exclude:
+  - README.md
